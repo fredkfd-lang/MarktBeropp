@@ -20,10 +20,9 @@ main{padding:38px 0}.head{display:flex;justify-content:space-between;align-items
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 
 .product-card{cursor:pointer}.product-card:focus-visible{outline:3px solid var(--violet);outline-offset:3px}.detail-dialog{width:min(92vw,720px);max-width:720px;border:0;border-radius:22px;padding:0;color:var(--ink);box-shadow:0 24px 80px #10152b55}.detail-dialog::backdrop{background:#10152b99;backdrop-filter:blur(3px)}.detail-inner{padding:22px}.detail-close{float:right;border:1px solid var(--line);background:#fff;border-radius:50%;width:40px;height:40px;font-size:22px}.detail-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;clear:both;padding-top:12px}.detail-visual{min-height:250px;border-radius:16px;background:#f0edff;display:grid;place-items:center;overflow:hidden;font-size:90px}.detail-visual img{width:100%;height:100%;max-height:340px;object-fit:contain;padding:16px}
-.photo-strip{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:auto;height:auto;padding:8px;min-height:0;box-sizing:border-box;z-index:1}.visual>.tag,.visual>.heart{z-index:2}
-.photo-tile{min-width:0;min-height:0;border-radius:9px;background-image:url('beropp-product-sprite.jpg');background-repeat:no-repeat;background-size:2700% 100%;background-position:center;background-color:#f1f1f5}
-.detail-gallery{height:250px;min-height:250px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;overflow:hidden;border-radius:16px;background:#f0edff;padding:10px}
-.detail-gallery .photo-tile{border-radius:11px}
+.photo-slideshow{position:absolute;inset:0;overflow:hidden;z-index:1;background:#f1f1f5;border-radius:inherit}.photo-track{display:flex;width:300%;height:100%;animation:beroppPhotoSlide 10.5s infinite ease-in-out;will-change:transform}.photo-slide{flex:0 0 33.333333%;height:100%;min-width:0;background-image:url('./beropp-product-sprite.jpg');background-repeat:no-repeat;background-size:2700% 100%;background-color:#f1f1f5}.slide-indicator{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);z-index:2;padding:3px 7px;border-radius:20px;background:#111a;color:#fff;font-size:8px;letter-spacing:3px;opacity:.72;pointer-events:none}@keyframes beroppPhotoSlide{0%,25%{transform:translateX(0)}33%,58%{transform:translateX(-33.333333%)}66%,91%{transform:translateX(-66.666667%)}100%{transform:translateX(0)}}.visual>.tag,.visual>.heart{z-index:3}
+.photo-strip{position:absolute;inset:0;width:auto;height:auto;min-height:0;box-sizing:border-box}
+.detail-gallery{position:relative;width:100%;height:250px;min-height:250px;overflow:hidden;border-radius:16px;background:#f0edff}
 @media(max-width:600px){.detail-gallery{height:190px;min-height:190px}}
 .detail-copy h2{margin:8px 0 12px}.detail-copy p{color:var(--muted);line-height:1.65}.detail-price{font-weight:850;margin:16px 0}.detail-cta{display:inline-block;text-decoration:none;background:var(--navy);color:#fff;border-radius:12px;padding:13px 18px;font-weight:850}.detail-note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:12px}@media(max-width:600px){.detail-grid{grid-template-columns:1fr}.detail-visual{min-height:190px;max-height:230px}.detail-visual img{max-height:230px}.detail-inner{padding:16px}}
 </style>
@@ -77,12 +76,12 @@ function searchKey(value){return String(value).normalize("NFD").replace(/[\u0300
 function categoryLabel(p){return ({tech:copy[lang].tech,home:copy[lang].home,style:copy[lang].style,everyday:copy[lang].every})[p.cat]||p.cat;}
 function galleryHTML(p,detail=false){
 const productIndex=products.findIndex(x=>x.id===p.id);
-const tiles=[0,1,2].map(n=>{
+const slides=[0,1,2].map(n=>{
 const index=productIndex*3+n;
 const position=(index/26)*100;
-return '<div class="photo-tile" role="img" aria-label="'+(p.name[lang]||p.name.en)+' – Bild '+(n+1)+'" style="background-position:'+position.toFixed(4)+'% center"></div>';
+return '<div class="photo-slide" role="img" aria-label="'+(p.name[lang]||p.name.en)+' – Bild '+(n+1)+'" style="background-position:'+position.toFixed(4)+'% center"></div>';
 }).join("");
-return '<div class="'+(detail?'detail-gallery':'photo-strip')+'">'+tiles+'</div>';
+return '<div class="photo-slideshow '+(detail?'detail-gallery':'photo-strip')+'"><div class="photo-track">'+slides+'</div><span class="slide-indicator" aria-hidden="true">● ● ●</span></div>';
 }
 function tagLabel(p){const labels={de:{TIPP:"TIPP",ZUHAUSE:"ZUHAUSE",LIFESTYLE:"LIFESTYLE",TECH:"TECHNIK",ALLTAG:"ALLTAG",WOHNEN:"WOHNEN",REISE:"REISE"},en:{TIPP:"PICK",ZUHAUSE:"HOME",LIFESTYLE:"LIFESTYLE",TECH:"TECH",ALLTAG:"EVERYDAY",WOHNEN:"HOME",REISE:"TRAVEL"},fr:{TIPP:"IDÉE",ZUHAUSE:"MAISON",LIFESTYLE:"STYLE",TECH:"TECH",ALLTAG:"QUOTIDIEN",WOHNEN:"MAISON",REISE:"VOYAGE"}};return (labels[lang]||labels.en)[p.tag]||categoryLabel(p).toUpperCase();}
 function paint(){
